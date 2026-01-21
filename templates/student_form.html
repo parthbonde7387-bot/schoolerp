@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Student{% endblock %}
+{% block content %}
+<div class="centered-page">
+<div class="form-card">
+    <div class="form-head">
+        <div>
+            <h3>{{ action }} Student</h3>
+            <p class="form-sub">Add or update student details quickly.</p>
+        </div>
+    </div>
+
+    <form method="post" class="form-grid">
+        <div class="form-field">
+            <label>Name <span class="form-required">*</span></label>
+            <input type="text" name="name" required value="{{ student.name if student else '' }}">
+        </div>
+
+        <div class="form-field">
+            <label>Class <span class="form-required">*</span></label>
+            <input type="text" name="student_class" required value="{{ student.student_class if student else '' }}">
+        </div>
+
+        <div class="form-field">
+            <label>Age</label>
+            <input type="number" name="age" value="{{ student.age if student else '' }}" id="ageInput" readonly>
+        </div>
+
+        <div class="form-field">
+            <label>DOB<span class="form-required">*</span></label>
+            <input type="date" name="dob" required value="{{ student.dob if student else '' }}" id="dobInput">
+            <small style="color: #666; margin-top: 4px; display: block;">Must be at least 6 years old and not a future date</small>
+        </div>
+
+        <script>
+            function calculateAge(dobString) {
+                if (!dobString) return '';
+                const dob = new Date(dobString);
+                const today = new Date();
+                let age = today.getFullYear() - dob.getFullYear();
+                const monthDiff = today.getMonth() - dob.getMonth();
+                if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+                    age--;
+                }
+                return age >= 0 ? age : '';
+            }
+
+            document.getElementById('dobInput').addEventListener('change', function() {
+                const dob = new Date(this.value);
+                const today = new Date();
+                const sixYearsAgo = new Date(today.getFullYear() - 6, today.getMonth(), today.getDate());
+                
+                // Calculate and auto-fill age
+                const age = calculateAge(this.value);
+                document.getElementById('ageInput').value = age;
+                
+                if (dob > today) {
+                    alert('Date of birth cannot be in the future.');
+                    this.value = '';
+                    document.getElementById('ageInput').value = '';
+                } else if (dob > sixYearsAgo) {
+                    alert('Person must be at least 6 years old.');
+                    this.value = '';
+                    document.getElementById('ageInput').value = '';
+                }
+            });
+            
+            // Calculate age on page load if DOB exists
+            document.addEventListener('DOMContentLoaded', function() {
+                const dobValue = document.getElementById('dobInput').value;
+                if (dobValue) {
+                    const age = calculateAge(dobValue);
+                    document.getElementById('ageInput').value = age;
+                }
+            });
+            
+            document.querySelector('form').addEventListener('submit', function(e) {
+                const dob = new Date(document.getElementById('dobInput').value);
+                const today = new Date();
+                const sixYearsAgo = new Date(today.getFullYear() - 6, today.getMonth(), today.getDate());
+                
+                if (!document.getElementById('dobInput').value) {
+                    return;
+                }
+                
+                if (dob > today) {
+                    e.preventDefault();
+                    alert('Date of birth cannot be in the future.');
+                } else if (dob > sixYearsAgo) {
+                    e.preventDefault();
+                    alert('Person must be at least 6 years old.');
+                }
+            });
+        </script>
+
+
+        <div class="form-actions" style="grid-column: 1 / -1;">
+            <button type="submit" class="btn-primary" aria-label="{{ action }} Student">
+                <!-- save icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+                <span>{{ action }}</span>
+            </button>
+            <a class="btn-secondary" href="{{ url_for('students_list') }}">Cancel</a>
+        </div>
+    </form>
+</div>
+</div>
+{% endblock %}

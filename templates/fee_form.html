@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Fee{% endblock %}
+{% block content %}
+<div class="centered-page">
+<div class="form-card">
+    <div class="form-head">
+        <div>
+            <h3>{{ action }} Fee</h3>
+            <p class="form-sub">Record fee payments and statuses for students.</p>
+        </div>
+    </div>
+
+    <form method="post" class="form-grid" id="feeForm">
+        <div class="form-field">
+            <label>Student Name <span class="form-required">*</span></label>
+            <input type="text" name="student_name" required value="{{ fee.student_name if fee else '' }}">
+        </div>
+
+         <div class="form-field">
+            <label>Total Amount <span class="form-required">*</span></label>
+            <input type="number" name="total_amount" id="totalAmount" step="0.01" required value="{{ fee.total_amount if fee else '' }}">
+        </div>
+
+        <div class="form-field">
+            <label>Paid Amount <span class="form-required">*</span></label>
+            <input type="number" name="paid_amount" id="paidAmount" step="0.01" required value="{{ fee.paid_amount if fee else '' }}">
+        </div>
+
+         <div class="form-field">
+            <label>Remaining Amount</label>
+            <input type="number" name="remaining_amount" id="remainingAmount" step="0.01" readonly value="{{ fee.remaining_amount if fee else '' }}">
+        </div>
+
+        <div class="form-field">
+            <label>Paid Date</label>
+            <input type="date" name="paid_date" value="{{ fee.paid_date if fee else '' }}">
+        </div>
+
+        <div class="form-actions" style="grid-column:1 / -1;">
+            <button type="submit" class="btn-primary">{{ action }}</button>
+            <a class="btn-secondary" href="{{ url_for('fees_list') }}">Cancel</a>
+        </div>
+    </form>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var totalInput = document.getElementById('totalAmount');
+            var paidInput = document.getElementById('paidAmount');
+            var remainingInput = document.getElementById('remainingAmount');
+
+            function updateRemaining() {
+                var total = parseFloat(totalInput.value) || 0;
+                var paid = parseFloat(paidInput.value) || 0;
+                var remaining = total - paid;
+                remainingInput.value = remaining >= 0 ? remaining.toFixed(2) : '0.00';
+            }
+
+            totalInput.addEventListener('input', updateRemaining);
+            paidInput.addEventListener('input', updateRemaining);
+            updateRemaining();
+        });
+    </script>
+</div>
+</div>
+{% endblock %}
